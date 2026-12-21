@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="cs">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Proton Bus Simulator – Módy</title>
+  <title>Proton Bus Simulator – Mods</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -134,35 +134,35 @@
 
   <div class="container">
     <header>
-      <h1>Proton Bus Simulator – Módy</h1>
-      <p>Aktuální seznam autobusů a map ke stažení přímo z našeho repozitáře.</p>
+      <h1>Proton Bus Simulator – Mods</h1>
+      <p>Current list of buses and maps available for download directly from our repository.</p>
     </header>
 
     <main>
       <section>
-        <h2>Autobusy</h2>
+        <h2>Buses</h2>
         <div id="buses-list" class="mod-list">
-          <p class="status-msg">Načítám autobusy...</p>
+          <p class="status-msg">Loading buses...</p>
         </div>
       </section>
 
       <section>
-        <h2>Mapy</h2>
+        <h2>Maps</h2>
         <div id="maps-list" class="mod-list">
-          <p class="status-msg">Načítám mapy...</p>
+          <p class="status-msg">Loading maps...</p>
         </div>
       </section>
     </main>
 
     <footer>
-      Seznam se aktualizuje automaticky podle obsahu složek na GitHubu.
+      The list updates automatically based on the contents of the folders on GitHub.
     </footer>
   </div>
 
   <script>
     // === NASTAVENÍ (ZMĚŇ PODLE SVÉHO GITHUBU) ===
-    const GITHUB_USERNAME = 'TVOJE-JMENO-NA-GITHUBU';
-    const REPO_NAME = 'NAZEV-REPOZITARE';
+    const GITHUB_USERNAME = 'Hillinar';
+    const REPO_NAME = 'pbsu-mods';
     // ============================================
 
     // Převod velikosti souboru z bajtů na čitelný formát (MB, KB)
@@ -184,10 +184,10 @@
         
         if (!response.ok) {
           if (response.status === 404) {
-            container.innerHTML = `<p class="status-msg">Složka "${folderName}" zatím neexistuje nebo je prázdná.</p>`;
+            container.innerHTML = `<p class="status-msg">Folder "${folderName}" doesn't exist or is empty</p>`;
             return;
           }
-          throw new Error('Chyba při komunikaci s GitHubem');
+          throw new Error('Error communicating with GitHub');
         }
 
         const files = await response.json();
@@ -196,7 +196,7 @@
         const onlyFiles = files.filter(item => item.type === 'file');
 
         if (onlyFiles.length === 0) {
-          container.innerHTML = `<p class="status-msg">Zatím zde nejsou žádné módy.</p>`;
+          container.innerHTML = `<p class="status-msg">Here aren't any mods yet.</p>`;
           return;
         }
 
@@ -222,7 +222,7 @@
 
       } catch (error) {
         console.error(error);
-        container.innerHTML = `<p class="status-msg">Nepodařilo se načíst seznam módů. Zkontroluj nastavení jména a repozitáře.</p>`;
+        container.innerHTML = `<p class="status-msg">Failed to load the list of mods. Check the name and repository settings.</p>`;
       }
     }
 
