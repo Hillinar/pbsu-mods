@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Proton Bus Simulator – Módy</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card-bg: #1e293b;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --border: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 3rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    header h1 {
+      font-size: 2.2rem;
+      color: var(--accent);
+      margin-bottom: 0.5rem;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 1.1rem;
+    }
+
+    section {
+      margin-bottom: 3rem;
+    }
+
+    h2 {
+      font-size: 1.5rem;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .mod-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1rem;
+    }
+
+    .mod-card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.2rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .mod-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent);
+    }
+
+    .mod-name {
+      font-weight: 600;
+      font-size: 1.05rem;
+      word-break: break-word;
+      margin-bottom: 0.4rem;
+    }
+
+    .mod-meta {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+    }
+
+    .download-btn {
+      display: inline-block;
+      text-align: center;
+      background-color: var(--accent);
+      color: #0f172a;
+      text-decoration: none;
+      font-weight: 700;
+      padding: 0.6rem 1rem;
+      border-radius: 6px;
+      transition: background-color 0.2s;
+    }
+
+    .download-btn:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .status-msg {
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <h1>Proton Bus Simulator – Módy</h1>
+      <p>Aktuální seznam autobusů a map ke stažení přímo z našeho repozitáře.</p>
+    </header>
+
+    <main>
+      <section>
+        <h2>Autobusy</h2>
+        <div id="buses-list" class="mod-list">
+          <p class="status-msg">Načítám autobusy...</p>
+        </div>
+      </section>
+
+      <section>
+        <h2>Mapy</h2>
+        <div id="maps-list" class="mod-list">
+          <p class="status-msg">Načítám mapy...</p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      Seznam se aktualizuje automaticky podle obsahu složek na GitHubu.
+    </footer>
+  </div>
+
+  <script>
+    // === NASTAVENÍ (ZMĚŇ PODLE SVÉHO GITHUBU) ===
+    const GITHUB_USERNAME = 'TVOJE-JMENO-NA-GITHUBU';
+    const REPO_NAME = 'NAZEV-REPOZITARE';
+    // ============================================
+
+    // Převod velikosti souboru z bajtů na čitelný formát (MB, KB)
+    function formatBytes(bytes) {
+      if (bytes === 0) return '0 B';
+      const k = 1024;
+      const sizes = ['B', 'KB', 'MB', 'GB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    }
+
+    // Funkce pro načtení obsahu složky z GitHub API
+    async function loadMods(folderName, containerId) {
+      const container = document.getElementById(containerId);
+      const apiUrl = `https://api.github.com/repos/${GITHUB_USERNAME}/${REPO_NAME}/contents/${folderName}`;
+
+      try {
+        const response = await fetch(apiUrl);
+        
+        if (!response.ok) {
+          if (response.status === 404) {
+            container.innerHTML = `<p class="status-msg">Složka "${folderName}" zatím neexistuje nebo je prázdná.</p>`;
+            return;
+          }
+          throw new Error('Chyba při komunikaci s GitHubem');
+        }
+
+        const files = await response.json();
+        
+        // Vyfiltrujeme pouze soubory (vynecháme případné podsložky)
+        const onlyFiles = files.filter(item => item.type === 'file');
+
+        if (onlyFiles.length === 0) {
+          container.innerHTML = `<p class="status-msg">Zatím zde nejsou žádné módy.</p>`;
+          return;
+        }
+
+        // Vymažeme text "Načítám..." a vypíšeme karty
+        container.innerHTML = '';
+
+        onlyFiles.forEach(file => {
+          const card = document.createElement('div');
+          card.className = 'mod-card';
+
+          card.innerHTML = `
+            <div>
+              <div class="mod-name">${file.name}</div>
+              <div class="mod-meta">Velikost: ${formatBytes(file.size)}</div>
+            </div>
+            <a href="${file.download_url}" class="download-btn" download target="_blank">
+              Stáhnout
+            </a>
+          `;
+
+          container.appendChild(card);
+        });
+
+      } catch (error) {
+        console.error(error);
+        container.innerHTML = `<p class="status-msg">Nepodařilo se načíst seznam módů. Zkontroluj nastavení jména a repozitáře.</p>`;
+      }
+    }
+
+    // Spuštění načítání pro obě složky
+    loadMods('buses', 'buses-list');
+    loadMods('maps', 'maps-list');
+  </script>
+
+</body>
+</html>
